@@ -182,13 +182,13 @@
         </div>
     </header>
 
-    <!-- DISMISSIBLE IPAD & BLUETOOTH TIP BANNER -->
+    <!-- DISMISSIBLE TIP BANNER -->
     <div id="tipBanner" class="bg-amber-950/70 border-b border-falcons-gold/30 px-4 py-1.5 shrink-0">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm text-amber-100">
             <div class="flex items-center gap-2 truncate">
-                <span class="px-1.5 py-0.5 rounded bg-falcons-gold text-falcons-brown font-extrabold text-[10px] uppercase shrink-0">iPad Tip</span>
+                <span class="px-1.5 py-0.5 rounded bg-falcons-gold text-falcons-brown font-extrabold text-[10px] uppercase shrink-0">In-App DJ</span>
                 <p class="truncate">
-                    Tap any tile to launch directly in <strong>YouTube Music</strong> over your Bluetooth gym speakers. Use <strong>Edit Tiles</strong> to paste exact song links!
+                    Tap any linked tile to play its <strong>YouTube Music</strong> song right inside this app! Use <strong>Edit Tiles</strong> to paste song or playlist links.
                 </p>
             </div>
             <button id="dismissTipBtn" type="button" class="text-amber-300 hover:text-white font-bold px-2 py-0.5 rounded-lg hover:bg-white/10 shrink-0">
@@ -218,24 +218,83 @@
         </div>
     </main>
 
-    <!-- COMPACT NOW-TRIGGERED STATUS FOOTER -->
-    <footer class="bg-stone-950 border-t border-stone-800 px-4 py-2 safe-pb shrink-0">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm">
-            <div class="flex items-center gap-2.5 truncate">
-                <span class="relative flex h-2.5 w-2.5 shrink-0">
-                    <span id="statusPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-falcons-gold opacity-75"></span>
-                    <span id="statusDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-stone-600"></span>
-                </span>
-                <span class="text-stone-400 font-medium">Last Cue:</span>
-                <span id="lastPlayedText" class="font-bold text-falcons-gold truncate">Ready — Tap a cue tile to play</span>
+    <!-- IN-APP YOUTUBE MINI-PLAYER & STATUS FOOTER -->
+    <footer class="bg-stone-950 border-t border-stone-800 px-3 sm:px-4 py-2 safe-pb shrink-0">
+        <div class="max-w-7xl mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4 text-xs sm:text-sm">
+            <!-- Left: Compact Visible Embedded YouTube Player + Now Playing Info -->
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div id="ytPlayerWrapper" class="relative w-24 h-14 sm:w-28 sm:h-16 rounded-xl overflow-hidden bg-black border border-stone-700 shrink-0 shadow-inner">
+                    <div id="ytPlayer" class="w-full h-full"></div>
+                    <div id="ytIdleOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-stone-900/95 text-stone-500 pointer-events-none">
+                        <svg class="w-5 h-5 text-falcons-gold/70" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span class="text-[9px] font-bold uppercase tracking-wider mt-0.5">Ready</span>
+                    </div>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="relative flex h-2.5 w-2.5 shrink-0">
+                            <span id="statusPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-falcons-gold opacity-75"></span>
+                            <span id="statusDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-stone-600"></span>
+                        </span>
+                        <span id="playerStateBadge" class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 font-bold text-[10px] uppercase tracking-wider shrink-0">Idle</span>
+                        <span id="lastPlayedText" class="font-bold text-falcons-gold truncate">Ready — Tap a cue tile to play</span>
+                    </div>
+                    <p id="nowPlayingSubtext" class="text-[11px] text-stone-400 truncate mt-0.5">
+                        Linked YouTube Music tracks play directly inside this bar
+                    </p>
+                </div>
             </div>
-            
-            <div class="flex items-center gap-3 shrink-0">
-                <button id="relaunchLastBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1 rounded-lg bg-falcons-brownLight hover:bg-falcons-brown border border-falcons-gold/50 text-falcons-gold font-bold text-xs transition">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                    <span>Re-Open</span>
+
+            <!-- Right: In-App DJ Transport & Volume Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="playerPlayPauseBtn" type="button" disabled title="Play / Pause"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-falcons-gold text-falcons-brown hover:bg-amber-400 disabled:opacity-35 disabled:pointer-events-none font-bold transition shadow">
+                    <svg id="playIcon" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <svg id="pauseIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
                 </button>
-                <span class="text-stone-500 hidden md:inline">Ogemaw Heights Falcons</span>
+
+                <button id="playerRestartBtn" type="button" disabled title="Restart Cue"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 disabled:opacity-35 disabled:pointer-events-none border border-stone-700 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="1 4 1 10 7 10"></polyline>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                </button>
+
+                <button id="playerStopBtn" type="button" disabled title="Stop Audio"
+                    class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 disabled:opacity-35 disabled:pointer-events-none border border-rose-700/60 font-bold text-xs transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+                    <span class="hidden sm:inline">Stop</span>
+                </button>
+
+                <!-- Volume Control -->
+                <div class="hidden md:flex items-center gap-1.5 px-2.5 h-9 rounded-xl bg-stone-900 border border-stone-800">
+                    <button id="playerMuteBtn" type="button" title="Mute / Unmute" class="text-stone-300 hover:text-falcons-gold transition">
+                        <svg id="volOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <svg id="volOffIcon" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                    <input id="playerVolumeSlider" type="range" min="0" max="100" value="100" aria-label="Volume"
+                        class="w-16 lg:w-20 accent-amber-500 cursor-pointer">
+                </div>
+
+                <!-- Fallback: Open Externally in YouTube Music -->
+                <button id="relaunchLastBtn" type="button" title="Open in YouTube Music"
+                    class="hidden items-center gap-1 px-2.5 h-9 rounded-xl bg-falcons-brownLight hover:bg-falcons-brown border border-falcons-gold/40 text-falcons-gold font-bold text-xs transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    <span class="hidden lg:inline">YT Music</span>
+                </button>
             </div>
         </div>
     </footer>
@@ -604,6 +663,11 @@
             let tiles = [];
             let isEditMode = false;
             let lastPlayedTileId = null;
+            const VOLUME_KEY = 'ogemaw_gbb_volume_v1';
+            let ytPlayer = null;
+            let ytApiReady = false;
+            let pendingPlayRequest = null;
+            let currentActiveTile = null;
 
             // DOM Elements
             const tilesGrid = document.getElementById('tilesGrid');
@@ -613,9 +677,21 @@
             const doneEditBtn = document.getElementById('doneEditBtn');
             const addTileBtn = document.getElementById('addTileBtn');
             const lastPlayedText = document.getElementById('lastPlayedText');
+            const nowPlayingSubtext = document.getElementById('nowPlayingSubtext');
+            const playerStateBadge = document.getElementById('playerStateBadge');
             const statusDot = document.getElementById('statusDot');
             const statusPing = document.getElementById('statusPing');
             const relaunchLastBtn = document.getElementById('relaunchLastBtn');
+            const ytIdleOverlay = document.getElementById('ytIdleOverlay');
+            const playerPlayPauseBtn = document.getElementById('playerPlayPauseBtn');
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const playerRestartBtn = document.getElementById('playerRestartBtn');
+            const playerStopBtn = document.getElementById('playerStopBtn');
+            const playerMuteBtn = document.getElementById('playerMuteBtn');
+            const volOnIcon = document.getElementById('volOnIcon');
+            const volOffIcon = document.getElementById('volOffIcon');
+            const playerVolumeSlider = document.getElementById('playerVolumeSlider');
 
             // Tip Banner
             const tipBanner = document.getElementById('tipBanner');
@@ -710,7 +786,52 @@
                 return 0;
             }
 
-            // Build the final YouTube Music launch URL
+            // Parse YouTube / YouTube Music URL into { type: 'video'|'playlist', id, startSeconds }
+            function parseYouTubeSource(rawUrl, explicitStartTime) {
+                const trimmed = (rawUrl || '').trim();
+                if (!trimmed) return null;
+
+                let urlObj;
+                try {
+                    urlObj = new URL(trimmed);
+                } catch (e) {
+                    return null;
+                }
+
+                const host = urlObj.hostname.replace(/^www\./, '');
+                let videoId = null;
+                let listId = urlObj.searchParams.get('list');
+
+                if (host === 'youtu.be') {
+                    videoId = urlObj.pathname.replace(/^\/+/, '').split('/')[0] || null;
+                } else if (host.endsWith('youtube.com')) {
+                    if (urlObj.pathname === '/watch') {
+                        videoId = urlObj.searchParams.get('v');
+                    } else if (urlObj.pathname.startsWith('/shorts/')) {
+                        videoId = urlObj.pathname.split('/')[2] || null;
+                    } else if (urlObj.pathname.startsWith('/embed/')) {
+                        videoId = urlObj.pathname.split('/')[2] || null;
+                    }
+                }
+
+                let startSeconds = parseStartTimeToSeconds(explicitStartTime);
+                if (!startSeconds) {
+                    const tParam = urlObj.searchParams.get('t') || urlObj.searchParams.get('start');
+                    if (tParam) {
+                        startSeconds = parseStartTimeToSeconds(tParam.replace(/s$/i, ''));
+                    }
+                }
+
+                if (videoId) {
+                    return { type: 'video', videoId, listId, startSeconds };
+                }
+                if (listId) {
+                    return { type: 'playlist', listId, startSeconds };
+                }
+                return null;
+            }
+
+            // Build the final YouTube Music launch URL (used for external fallback & unlinked search)
             function buildYouTubeMusicUrl(tile) {
                 const rawUrl = (tile.url || '').trim();
                 const startSec = parseStartTimeToSeconds(tile.startTime);
@@ -718,7 +839,6 @@
                 if (rawUrl) {
                     try {
                         const urlObj = new URL(rawUrl);
-                        // Convert standard youtube.com links to music.youtube.com if desired, or preserve valid link
                         if (urlObj.hostname === 'www.youtube.com' || urlObj.hostname === 'youtube.com' || urlObj.hostname === 'm.youtube.com') {
                             urlObj.hostname = 'music.youtube.com';
                         }
@@ -727,34 +847,181 @@
                         }
                         return urlObj.toString();
                     } catch (e) {
-                        // Fallback if user pasted partial text
                         return rawUrl;
                     }
                 }
 
-                // Default: Open YouTube Music search ready to play
                 const query = tile.searchQuery || tile.subtitle || tile.title;
                 return `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
             }
 
-            // Launch a tile in YouTube Music
+            // Update Mini-Player UI state
+            function setPlayerStateUI(label, isPlaying, isError = false) {
+                playerStateBadge.textContent = label;
+                playerStateBadge.className = 'px-1.5 py-0.5 rounded font-bold text-[10px] uppercase tracking-wider shrink-0 ' + (
+                    isError
+                        ? 'bg-rose-900/80 text-rose-200 border border-rose-500/50'
+                        : isPlaying
+                            ? 'bg-falcons-gold text-falcons-brown'
+                            : 'bg-stone-800 text-stone-300'
+                );
+
+                if (isPlaying) {
+                    statusDot.classList.remove('bg-stone-600', 'bg-rose-500');
+                    statusDot.classList.add('bg-falcons-gold');
+                    statusPing.classList.remove('hidden');
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                } else {
+                    statusPing.classList.add('hidden');
+                    statusDot.classList.remove('bg-falcons-gold');
+                    statusDot.classList.add(isError ? 'bg-rose-500' : 'bg-stone-600');
+                    playIcon.classList.remove('hidden');
+                    pauseIcon.classList.add('hidden');
+                }
+            }
+
+            function enableTransportControls(enabled) {
+                playerPlayPauseBtn.disabled = !enabled;
+                playerRestartBtn.disabled = !enabled;
+                playerStopBtn.disabled = !enabled;
+            }
+
+            function updateVolumeIcons(muted, vol) {
+                if (muted || vol === 0) {
+                    volOnIcon.classList.add('hidden');
+                    volOffIcon.classList.remove('hidden');
+                } else {
+                    volOnIcon.classList.remove('hidden');
+                    volOffIcon.classList.add('hidden');
+                }
+            }
+
+            // Load YouTube IFrame API
+            function initYouTubeIframeAPI() {
+                if (window.YT && window.YT.Player) {
+                    createYouTubePlayer();
+                    return;
+                }
+                window.onYouTubeIframeAPIReady = () => {
+                    createYouTubePlayer();
+                };
+                const tag = document.createElement('script');
+                tag.src = 'https://www.youtube.com/iframe_api';
+                document.head.appendChild(tag);
+            }
+
+            function createYouTubePlayer() {
+                if (ytPlayer) return;
+                const playerVars = {
+                    autoplay: 0,
+                    controls: 1,
+                    playsinline: 1,
+                    rel: 0,
+                    modestbranding: 1
+                };
+                if (window.location && window.location.origin && window.location.origin.startsWith('http')) {
+                    playerVars.origin = window.location.origin;
+                }
+
+                ytPlayer = new YT.Player('ytPlayer', {
+                    width: '100%',
+                    height: '100%',
+                    playerVars,
+                    events: {
+                        onReady: (event) => {
+                            ytApiReady = true;
+                            const savedVol = parseInt(localStorage.getItem(VOLUME_KEY) || '100', 10);
+                            const vol = isNaN(savedVol) ? 100 : Math.min(100, Math.max(0, savedVol));
+                            playerVolumeSlider.value = String(vol);
+                            event.target.setVolume(vol);
+                            updateVolumeIcons(event.target.isMuted(), vol);
+
+                            if (pendingPlayRequest) {
+                                const req = pendingPlayRequest;
+                                pendingPlayRequest = null;
+                                executePlayerLoad(req.tile, req.source);
+                            }
+                        },
+                        onStateChange: (event) => {
+                            const S = window.YT.PlayerState;
+                            if (event.data === S.PLAYING) {
+                                ytIdleOverlay.classList.add('hidden');
+                                setPlayerStateUI('Playing', true);
+                            } else if (event.data === S.PAUSED) {
+                                setPlayerStateUI('Paused', false);
+                            } else if (event.data === S.BUFFERING) {
+                                ytIdleOverlay.classList.add('hidden');
+                                setPlayerStateUI('Loading', false);
+                            } else if (event.data === S.ENDED) {
+                                setPlayerStateUI('Ended', false);
+                            } else if (event.data === S.CUED) {
+                                setPlayerStateUI('Ready', false);
+                            }
+                        },
+                        onError: (event) => {
+                            // 101 / 150 = owner disabled embedding; 2/100 = invalid/unavailable
+                            const code = event.data;
+                            if (code === 101 || code === 150) {
+                                setPlayerStateUI('Embed Blocked', false, true);
+                                nowPlayingSubtext.textContent = 'This track blocks in-app embedding — tap YT Music button to open externally.';
+                                showToast('Track blocks embedding — use "YT Music" button on the right');
+                            } else {
+                                setPlayerStateUI('Error', false, true);
+                                nowPlayingSubtext.textContent = 'Could not load video — check the pasted link in Edit Tiles.';
+                                showToast('Could not play this link in-app');
+                            }
+                        }
+                    }
+                });
+            }
+
+            function executePlayerLoad(tile, source) {
+                if (!ytPlayer || !ytApiReady) {
+                    pendingPlayRequest = { tile, source };
+                    return;
+                }
+                ytIdleOverlay.classList.add('hidden');
+                enableTransportControls(true);
+                setPlayerStateUI('Loading', false);
+
+                if (source.type === 'video') {
+                    ytPlayer.loadVideoById({
+                        videoId: source.videoId,
+                        startSeconds: source.startSeconds || 0
+                    });
+                } else if (source.type === 'playlist') {
+                    ytPlayer.loadPlaylist({
+                        list: source.listId,
+                        listType: 'playlist',
+                        index: 0,
+                        startSeconds: source.startSeconds || 0
+                    });
+                }
+            }
+
+            // Trigger a tile: play in-app if linked, otherwise open YT Music search
             function triggerTile(tile) {
                 lastPlayedTileId = tile.id;
+                currentActiveTile = tile;
                 renderTiles();
 
-                // Update Footer Status
-                statusDot.classList.remove('bg-stone-600');
-                statusDot.classList.add('bg-falcons-gold');
-                statusPing.classList.remove('hidden');
                 lastPlayedText.textContent = `${tile.title.toUpperCase()}${tile.subtitle ? ' — ' + tile.subtitle : ''}`;
                 relaunchLastBtn.classList.remove('hidden');
                 relaunchLastBtn.classList.add('inline-flex');
 
-                const targetUrl = buildYouTubeMusicUrl(tile);
-                showToast(`Launching "${tile.title}" in YouTube Music...`);
-
-                // Open in new tab / trigger iPadOS YouTube Music Universal Link
-                window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                const source = parseYouTubeSource(tile.url, tile.startTime);
+                if (source) {
+                    nowPlayingSubtext.textContent = tile.subtitle || 'Playing inside soundboard';
+                    showToast(`Playing "${tile.title}"`);
+                    executePlayerLoad(tile, source);
+                } else {
+                    setPlayerStateUI('Search', false);
+                    nowPlayingSubtext.textContent = 'No direct song link yet — paste a YouTube Music link in Edit Tiles for in-app playback.';
+                    const targetUrl = buildYouTubeMusicUrl(tile);
+                    showToast(`No song link set — opening YouTube Music search`);
+                    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                }
             }
 
             // Render All Tiles in Responsive Single-Screen Grid
@@ -772,7 +1039,7 @@
 
                 tiles.forEach((tile, index) => {
                     const theme = COLOR_THEMES[tile.color] || COLOR_THEMES.gold;
-                    const isLinked = Boolean((tile.url || '').trim());
+                    const isLinked = Boolean(parseYouTubeSource(tile.url, tile.startTime));
                     const isActive = tile.id === lastPlayedTileId;
 
                     const btn = document.createElement('button');
@@ -788,7 +1055,7 @@
                         <!-- Top Row: Cue Number / Link Status & Time Badge -->
                         <div class="w-full flex items-center justify-between gap-1.5">
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${isLinked ? theme.badge : 'bg-black/40 text-stone-300 border border-white/10'}">
-                                ${isLinked ? '● YT Music' : '⌕ Search'}
+                                ${isLinked ? '● In-App' : '⌕ Search'}
                             </span>
 
                             <div class="flex items-center gap-1.5">
@@ -973,11 +1240,63 @@
                 window.open(`https://music.youtube.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
             });
 
-            // Re-open Last Played Tile
+            // In-App Transport Controls
+            playerPlayPauseBtn.addEventListener('click', () => {
+                if (!ytPlayer || !ytApiReady) return;
+                const state = ytPlayer.getPlayerState();
+                if (state === window.YT.PlayerState.PLAYING) {
+                    ytPlayer.pauseVideo();
+                } else {
+                    ytPlayer.playVideo();
+                }
+            });
+
+            playerRestartBtn.addEventListener('click', () => {
+                if (!ytPlayer || !ytApiReady || !currentActiveTile) return;
+                const source = parseYouTubeSource(currentActiveTile.url, currentActiveTile.startTime);
+                const startSec = source ? (source.startSeconds || 0) : 0;
+                ytPlayer.seekTo(startSec, true);
+                ytPlayer.playVideo();
+            });
+
+            playerStopBtn.addEventListener('click', () => {
+                if (!ytPlayer || !ytApiReady) return;
+                ytPlayer.stopVideo();
+                setPlayerStateUI('Stopped', false);
+            });
+
+            playerMuteBtn.addEventListener('click', () => {
+                if (!ytPlayer || !ytApiReady) return;
+                if (ytPlayer.isMuted()) {
+                    ytPlayer.unMute();
+                    updateVolumeIcons(false, Number(playerVolumeSlider.value));
+                } else {
+                    ytPlayer.mute();
+                    updateVolumeIcons(true, Number(playerVolumeSlider.value));
+                }
+            });
+
+            playerVolumeSlider.addEventListener('input', () => {
+                const vol = Number(playerVolumeSlider.value);
+                try { localStorage.setItem(VOLUME_KEY, String(vol)); } catch (e) {}
+                if (ytPlayer && ytApiReady) {
+                    if (vol > 0 && ytPlayer.isMuted()) {
+                        ytPlayer.unMute();
+                    }
+                    ytPlayer.setVolume(vol);
+                    updateVolumeIcons(ytPlayer.isMuted(), vol);
+                } else {
+                    updateVolumeIcons(false, vol);
+                }
+            });
+
+            // Fallback: Open Last Played Tile Externally in YouTube Music
             relaunchLastBtn.addEventListener('click', () => {
                 if (!lastPlayedTileId) return;
                 const tile = tiles.find(t => t.id === lastPlayedTileId);
-                if (tile) triggerTile(tile);
+                if (tile) {
+                    window.open(buildYouTubeMusicUrl(tile), '_blank', 'noopener,noreferrer');
+                }
             });
 
             // Dismissible Tip Banner
@@ -1074,6 +1393,7 @@
             // Initialize App
             loadTiles();
             renderTiles();
+            initYouTubeIframeAPI();
         })();
     </script>
 </body>
