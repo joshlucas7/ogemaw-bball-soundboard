@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- iPad PWA / Add to Home Screen Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ogemaw Hoops DJ">
+    <meta name="theme-color" content="#2B1B17">
+    
+    <!-- Inline SVG Touch Icon for iPad Home Screen -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232B1B17'/%3E%3Ccircle cx='90' cy='90' r='58' fill='none' stroke='%23FFB300' stroke-width='8'/%3E%3Cpath d='M32 90h116M90 32v116M49 49c24 24 24 58 0 82M131 49c-24 24-24 58 0 82' fill='none' stroke='%23FFB300' stroke-width='6'/%3E%3C/svg%3E">
+    
+    <title>Ogemaw Girls Basketball - Game Day Soundboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Oswald for bold arena scoreboard typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        falcons: {
+                            brown: '#2B1B17',
+                            brownLight: '#3E2723',
+                            brownCard: '#1F1614',
+                            gold: '#FFB300',
+                            goldLight: '#FFC107',
+                            goldDark: '#FF8F00',
+                            slate: '#121212'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Touch & iPad Native App Feel */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #121212;
+        }
+
+        /* Tactile tile press effect */
+        .sound-tile {
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .sound-tile:active {
+            transform: scale(0.96);
+        }
+
+        /* Active / Last Played pulse ring */
+        @keyframes activePulse {
+            0%, 100% { box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.85), 0 10px 25px -5px rgba(255, 179, 0, 0.35); }
+            50% { box-shadow: 0 0 0 5px rgba(255, 179, 0, 0.45), 0 10px 30px -5px rgba(255, 179, 0, 0.5); }
+        }
+        .tile-active-ring {
+            animation: activePulse 2.4s infinite ease-in-out;
+        }
+
+        /* Subtle edit wiggle */
+        @keyframes editShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-0.5deg); }
+            75% { transform: rotate(0.5deg); }
+        }
+        .edit-mode-tile {
+            animation: editShake 0.45s infinite ease-in-out;
+        }
+
+        /* Safe area padding for iPad Home Indicator */
+        .safe-pb {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
+        .safe-pt {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+    </style>
+</head>
+<body class="bg-falcons-slate text-white flex flex-col justify-between antialiased selection:bg-falcons-gold selection:text-falcons-brown">
+
+    <!-- TOP ARENA HEADER & CONTROLS -->
+    <header class="bg-gradient-to-r from-falcons-brown via-[#36221D] to-falcons-brown border-b-2 border-falcons-gold/80 px-4 sm:px-6 py-2.5 safe-pt shrink-0 shadow-lg z-20">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            
+            <!-- Branding / Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-falcons-gold flex items-center justify-center shadow-md shrink-0 text-falcons-brown">
+                    <!-- Basketball SVG Icon -->
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M4.93 4.93c4.08 4.08 4.08 10.06 0 14.14"></path>
+                        <path d="M19.07 4.93c-4.08 4.08-4.08 10.06 0 14.14"></path>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <line x1="12" y1="2" x2="12" y2="22"></line>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-wide text-white uppercase leading-none">
+                            Ogemaw Girls Basketball
+                        </h1>
+                        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-falcons-gold text-falcons-brown uppercase tracking-wider">
+                            Falcons DJ
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-amber-200/85 font-medium mt-0.5">
+                        Game Day Soundboard &amp; YouTube Music Launcher
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls Bar -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                
+                <!-- Bluetooth Status / Helper Badge -->
+                <button id="btHelpBtn" type="button" title="Bluetooth & iPad Setup Guide"
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-sky-300 text-xs sm:text-sm font-semibold transition">
+                    <svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+                    </svg>
+                    <span class="hidden sm:inline">Gym Audio</span>
+                </button>
+
+                <!-- Edit Mode Toggle -->
+                <button id="editModeBtn" type="button"
+                    class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                    <svg class="w-4 h-4 text-falcons-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span id="editModeLabel">Edit Tiles</span>
+                </button>
+
+                <!-- Add New Tile Button -->
+                <button id="addTileBtn" type="button"
+                    class="flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-falcons-gold hover:bg-falcons-goldLight text-falcons-brown text-xs sm:text-sm font-extrabold transition shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span class="hidden md:inline">Add Tile</span>
+                </button>
+
+                <!-- Backup / Settings Menu Button -->
+                <button id="backupModalBtn" type="button" title="Save / Load Config"
+                    class="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- DISMISSIBLE IPAD & BLUETOOTH TIP BANNER -->
+    <div id="tipBanner" class="bg-amber-950/70 border-b border-falcons-gold/30 px-4 py-1.5 shrink-0">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm text-amber-100">
+            <div class="flex items-center gap-2 truncate">
+                <span class="px-1.5 py-0.5 rounded bg-falcons-gold text-falcons-brown font-extrabold text-[10px] uppercase shrink-0">iPad Tip</span>
+                <p class="truncate">
+                    Tap any tile to launch directly in <strong>YouTube Music</strong> over your Bluetooth gym speakers. Use <strong>Edit Tiles</strong> to paste exact song links!
+                </p>
+            </div>
+            <button id="dismissTipBtn" type="button" class="text-amber-300 hover:text-white font-bold px-2 py-0.5 rounded-lg hover:bg-white/10 shrink-0">
+                Got it
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN ALL-ON-ONE-SCREEN SOUNDBOARD GRID -->
+    <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-4 md:p-5 overflow-hidden flex flex-col">
+        <!-- Edit Mode Banner Indicator -->
+        <div id="editBanner" class="hidden mb-2.5 px-4 py-2 rounded-xl bg-falcons-gold text-falcons-brown font-bold text-xs sm:text-sm flex items-center justify-between shadow-md shrink-0">
+            <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>EDIT MODE ACTIVE — Tap any tile below to customize its title, YouTube Music link, start time, or color.</span>
+            </div>
+            <button id="doneEditBtn" type="button" class="px-3 py-1 rounded-lg bg-falcons-brown text-falcons-gold text-xs font-extrabold uppercase tracking-wider">
+                Done
+            </button>
+        </div>
+
+        <!-- Responsive Single-Screen Grid (Fits cleanly on iPad Landscape 4x3 / Portrait 2x5 or 3x4) -->
+        <div id="tilesGrid" class="flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5 md:gap-4 auto-rows-fr">
+            <!-- Tiles dynamically injected via JS -->
+        </div>
+    </main>
+
+    <!-- COMPACT NOW-TRIGGERED STATUS FOOTER -->
+    <footer class="bg-stone-950 border-t border-stone-800 px-4 py-2 safe-pb shrink-0">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5 truncate">
+                <span class="relative flex h-2.5 w-2.5 shrink-0">
+                    <span id="statusPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-falcons-gold opacity-75"></span>
+                    <span id="statusDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-stone-600"></span>
+                </span>
+                <span class="text-stone-400 font-medium">Last Cue:</span>
+                <span id="lastPlayedText" class="font-bold text-falcons-gold truncate">Ready — Tap a cue tile to play</span>
+            </div>
+            
+            <div class="flex items-center gap-3 shrink-0">
+                <button id="relaunchLastBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1 rounded-lg bg-falcons-brownLight hover:bg-falcons-brown border border-falcons-gold/50 text-falcons-gold font-bold text-xs transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <span>Re-Open</span>
+                </button>
+                <span class="text-stone-500 hidden md:inline">Ogemaw Heights Falcons</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION (Replaces alert()) -->
+    <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+        <div id="toastInner" class="px-4 py-2.5 rounded-2xl bg-falcons-brown border-2 border-falcons-gold text-white font-semibold text-sm shadow-2xl flex items-center gap-2">
+            <span id="toastMessage">Saved!</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: EDIT / ADD TILE MODAL                                        -->
+    <!-- ===================================================================== -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-stone-900 border-2 border-falcons-gold/70 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90dvh]">
+            <!-- Modal Header -->
+            <div class="bg-falcons-brown px-5 py-4 border-b border-falcons-gold/40 flex items-center justify-between">
+                <h2 id="editModalTitle" class="font-display text-xl font-bold uppercase tracking-wide text-falcons-gold">
+                    Edit Sound Tile
+                </h2>
+                <button id="closeEditModalBtn" type="button" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form id="tileForm" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="tileIdInput">
+                
+                <!-- Tile Title -->
+                <div>
+                    <label for="tileTitleInput" class="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-1">
+                        Cue Title (Shown Big on Tile) *
+                    </label>
+                    <input type="text" id="tileTitleInput" required maxlength="28" placeholder="e.g., PLAYER INTROS"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-stone-800 border border-stone-600 focus:border-falcons-gold focus:outline-none text-white font-bold text-base">
+                </div>
+
+                <!-- Song / Artist Subtitle -->
+                <div>
+                    <label for="tileSubtitleInput" class="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-1">
+                        Song Name / Note
+                    </label>
+                    <input type="text" id="tileSubtitleInput" maxlength="45" placeholder="e.g., Sirius - The Alan Parsons Project"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-stone-800 border border-stone-600 focus:border-falcons-gold focus:outline-none text-white text-sm">
+                </div>
+
+                <!-- YouTube Music URL -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="tileUrlInput" class="block text-xs font-bold uppercase tracking-wider text-stone-300">
+                            YouTube Music Link (URL)
+                        </label>
+                        <button type="button" id="searchYtMusicHelperBtn" class="text-xs font-bold text-falcons-gold hover:underline flex items-center gap-1">
+                            <span>Find Song on YouTube Music ↗</span>
+                        </button>
+                    </div>
+                    <input type="url" id="tileUrlInput" placeholder="https://music.youtube.com/watch?v=..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-stone-800 border border-stone-600 focus:border-falcons-gold focus:outline-none text-sky-300 text-sm font-mono">
+                    <p class="text-[11px] text-stone-400 mt-1">
+                        Leave blank to automatically search YouTube Music using the Song Name / Cue Title.
+                    </p>
+                </div>
+
+                <!-- Start Timestamp & Color Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="tileStartInput" class="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-1">
+                            Start Time (Optional)
+                        </label>
+                        <input type="text" id="tileStartInput" placeholder="e.g., 0:45 or 1:15"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-800 border border-stone-600 focus:border-falcons-gold focus:outline-none text-white text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-1.5">
+                            Tile Theme Color
+                        </label>
+                        <div id="colorPickerGroup" class="flex items-center gap-2 flex-wrap">
+                            <!-- Color swatches injected via JS -->
+                        </div>
+                        <input type="hidden" id="tileColorInput" value="gold">
+                    </div>
+                </div>
+
+                <!-- Test Link & Delete Row -->
+                <div class="pt-2 flex items-center justify-between border-t border-stone-800">
+                    <button type="button" id="deleteTileBtn" class="px-3 py-2 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-700/50 text-red-300 text-xs font-bold transition">
+                        Delete Tile
+                    </button>
+                    <button type="button" id="testLinkBtn" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span>Test in YouTube Music</span>
+                    </button>
+                </div>
+
+                <!-- Save / Cancel Actions -->
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button type="button" id="cancelEditBtn" class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-sm transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="py-3 rounded-xl bg-falcons-gold hover:bg-falcons-goldLight text-falcons-brown font-extrabold text-sm shadow-lg transition">
+                        Save Tile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: BLUETOOTH & IPAD GYM SETUP GUIDE                             -->
+    <!-- ===================================================================== -->
+    <div id="btModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-stone-900 border-2 border-sky-500/50 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90dvh]">
+            <div class="bg-sky-950 px-5 py-4 border-b border-sky-500/40 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline></svg>
+                    <h2 class="font-display text-xl font-bold uppercase tracking-wide text-white">
+                        iPad &amp; Gym Bluetooth Guide
+                    </h2>
+                </div>
+                <button id="closeBtModalBtn" type="button" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <div class="p-5 space-y-4 overflow-y-auto text-sm text-stone-200 leading-relaxed">
+                <div class="p-3.5 rounded-2xl bg-stone-800/80 border border-stone-700">
+                    <h3 class="font-bold text-falcons-gold uppercase text-xs tracking-wider mb-1">1. Connect Gym Sound System</h3>
+                    <p>Open <strong>iPad Settings &rarr; Bluetooth</strong> and pair with your gym's Bluetooth receiver or mixer. Turn the iPad media volume up to <strong>85–100%</strong> and control master volume at the soundboard.</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-stone-800/80 border border-stone-700">
+                    <h3 class="font-bold text-falcons-gold uppercase text-xs tracking-wider mb-1">2. Add Your Team's Songs</h3>
+                    <p>Open the <strong>YouTube Music</strong> app on your iPad, find a song or playlist, tap <strong>Share &rarr; Copy Link</strong>, then tap <strong>Edit Tiles</strong> here and paste the link into any tile.</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-stone-800/80 border border-stone-700">
+                    <h3 class="font-bold text-falcons-gold uppercase text-xs tracking-wider mb-1">3. Pro Tip: Slide Over / Split View on iPad</h3>
+                    <p>For zero-delay switching between cues during timeouts, open <strong>YouTube Music</strong> alongside Safari in iPad <strong>Split View</strong>, or use the iPad Home Screen shortcut (<strong>Share &rarr; Add to Home Screen</strong>) for full-screen mode.</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-950/50 border border-falcons-gold/40">
+                    <h3 class="font-bold text-amber-300 uppercase text-xs tracking-wider mb-1">4. Turn Off Notifications</h3>
+                    <p>Enable <strong>Do Not Disturb</strong> in iPad Control Center before tip-off so text chimes never play over the gym speakers!</p>
+                </div>
+            </div>
+
+            <div class="p-4 bg-stone-950 border-t border-stone-800">
+                <button id="doneBtModalBtn" type="button" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">
+                    Got It — Ready for Tip-Off
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: BACKUP / IMPORT / RESET CONFIG MODAL                         -->
+    <!-- ===================================================================== -->
+    <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-stone-900 border-2 border-falcons-gold/60 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90dvh]">
+            <div class="bg-falcons-brown px-5 py-4 border-b border-falcons-gold/40 flex items-center justify-between">
+                <h2 class="font-display text-xl font-bold uppercase tracking-wide text-falcons-gold">
+                    Save, Share &amp; Reset Board
+                </h2>
+                <button id="closeBackupModalBtn" type="button" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto text-sm">
+                <p class="text-stone-300">
+                    Your tiles are automatically saved on this iPad. Use the tools below to copy your setup to another device or reset back to default basketball cues.
+                </p>
+
+                <!-- Copy / Paste JSON Config -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-stone-400">Board Backup Code (JSON)</label>
+                        <button id="copyConfigBtn" type="button" class="px-3 py-1 rounded-lg bg-falcons-gold text-falcons-brown font-extrabold text-xs">
+                            Copy Setup Code
+                        </button>
+                    </div>
+                    <textarea id="configJsonBox" rows="4" class="w-full p-3 rounded-xl bg-stone-950 border border-stone-700 text-xs font-mono text-stone-300 focus:border-falcons-gold focus:outline-none"></textarea>
+                    <button id="importConfigBtn" type="button" class="mt-2 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white font-bold text-xs transition">
+                        Load Pasted Setup Code
+                    </button>
+                </div>
+
+                <!-- Reset to Defaults (Two-step confirmation without confirm()) -->
+                <div class="pt-3 border-t border-stone-800">
+                    <button id="resetDefaultsBtn" type="button" class="w-full py-2.5 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-700/50 text-red-300 font-bold text-xs transition">
+                        Reset Board to Default Ogemaw Cues
+                    </button>
+                    <div id="resetConfirmBox" class="hidden mt-2 p-3 rounded-xl bg-red-950 border border-red-600 text-center space-y-2">
+                        <p class="text-xs text-red-200 font-semibold">Are you sure? This will replace your custom links with the default basketball cues.</p>
+                        <div class="flex gap-2 justify-center">
+                            <button id="cancelResetBtn" type="button" class="px-4 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold">Cancel</button>
+                            <button id="confirmResetBtn" type="button" class="px-4 py-1.5 rounded-lg bg-red-600 text-white text-xs font-extrabold">Yes, Reset Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION JAVASCRIPT                                                -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // Storage key for persistent iPad config
+            const STORAGE_KEY = 'ogemaw_gbb_soundboard_v1';
+            const TIP_DISMISSED_KEY = 'ogemaw_gbb_tip_dismissed_v1';
+
+            // Color themes tailored for high contrast on dark arena background
+            const COLOR_THEMES = {
+                gold: {
+                    name: 'Falcons Gold',
+                    swatch: 'bg-amber-500',
+                    card: 'bg-gradient-to-br from-[#3E2723] via-[#2B1B17] to-[#1E1310] border-amber-500/70 hover:border-amber-400',
+                    badge: 'bg-amber-500 text-stone-950',
+                    title: 'text-amber-400',
+                    iconBg: 'bg-amber-500/20 text-amber-400'
+                },
+                brown: {
+                    name: 'Falcons Brown',
+                    swatch: 'bg-[#5D4037]',
+                    card: 'bg-gradient-to-br from-[#3E2723] to-[#231714] border-amber-700/60 hover:border-amber-500',
+                    badge: 'bg-amber-200 text-stone-950',
+                    title: 'text-white',
+                    iconBg: 'bg-white/10 text-amber-300'
+                },
+                crimson: {
+                    name: 'Arena Red',
+                    swatch: 'bg-rose-600',
+                    card: 'bg-gradient-to-br from-rose-950/90 to-stone-900 border-rose-500/60 hover:border-rose-400',
+                    badge: 'bg-rose-500 text-white',
+                    title: 'text-rose-200',
+                    iconBg: 'bg-rose-500/20 text-rose-300'
+                },
+                emerald: {
+                    name: 'Victory Green',
+                    swatch: 'bg-emerald-600',
+                    card: 'bg-gradient-to-br from-emerald-950/90 to-stone-900 border-emerald-500/60 hover:border-emerald-400',
+                    badge: 'bg-emerald-500 text-stone-950',
+                    title: 'text-emerald-200',
+                    iconBg: 'bg-emerald-500/20 text-emerald-300'
+                },
+                royal: {
+                    name: 'Anthem Blue',
+                    swatch: 'bg-sky-600',
+                    card: 'bg-gradient-to-br from-sky-950/90 to-stone-900 border-sky-500/60 hover:border-sky-400',
+                    badge: 'bg-sky-400 text-stone-950',
+                    title: 'text-sky-200',
+                    iconBg: 'bg-sky-500/20 text-sky-300'
+                },
+                orange: {
+                    name: 'Hype Orange',
+                    swatch: 'bg-orange-500',
+                    card: 'bg-gradient-to-br from-orange-950/90 to-stone-900 border-orange-500/60 hover:border-orange-400',
+                    badge: 'bg-orange-500 text-stone-950',
+                    title: 'text-orange-200',
+                    iconBg: 'bg-orange-500/20 text-orange-300'
+                }
+            };
+
+            // Pre-populated classic Girls Basketball game-day cues
+            const DEFAULT_TILES = [
+                {
+                    id: 'cue-anthem',
+                    title: 'National Anthem',
+                    subtitle: 'Star-Spangled Banner (Instrumental / Vocal)',
+                    url: '',
+                    searchQuery: 'Star Spangled Banner National Anthem stadium',
+                    startTime: '',
+                    color: 'royal'
+                },
+                {
+                    id: 'cue-runout',
+                    title: 'Team Run Out',
+                    subtitle: 'High-Energy Entrance Track',
+                    url: '',
+                    searchQuery: 'basketball team run out hype music instrumental',
+                    startTime: '',
+                    color: 'gold'
+                },
+                {
+                    id: 'cue-intros',
+                    title: 'Player Intros',
+                    subtitle: 'Starting Lineup Bed (Sirius / Bulls Theme)',
+                    url: '',
+                    searchQuery: 'Sirius Alan Parsons Project Chicago Bulls intro',
+                    startTime: '',
+                    color: 'gold'
+                },
+                {
+                    id: 'cue-warmup',
+                    title: 'Warm-Up Mix',
+                    subtitle: 'Pregame Shootaround Playlist',
+                    url: '',
+                    searchQuery: 'clean basketball warm up hype playlist',
+                    startTime: '',
+                    color: 'brown'
+                },
+                {
+                    id: 'cue-timeout1',
+                    title: 'Timeout Hype 1',
+                    subtitle: 'Crowd Pump-Up Beat',
+                    url: '',
+                    searchQuery: 'stadium pump up hype song clean',
+                    startTime: '',
+                    color: 'orange'
+                },
+                {
+                    id: 'cue-timeout2',
+                    title: 'Timeout Hype 2',
+                    subtitle: 'Defense / Fourth Quarter Energy',
+                    url: '',
+                    searchQuery: 'Welcome to the Jungle instrumental stadium',
+                    startTime: '',
+                    color: 'crimson'
+                },
+                {
+                    id: 'cue-halftime',
+                    title: 'Halftime Show',
+                    subtitle: '10-Minute Halftime Mix',
+                    url: '',
+                    searchQuery: 'upbeat pop rock clean stadium playlist',
+                    startTime: '',
+                    color: 'brown'
+                },
+                {
+                    id: 'cue-bigplay',
+                    title: '3-Pointer / Big Play',
+                    subtitle: 'Quick Arena Stinger / Horn',
+                    url: '',
+                    searchQuery: 'basketball arena hype organ charge',
+                    startTime: '',
+                    color: 'orange'
+                },
+                {
+                    id: 'cue-organ',
+                    title: 'Defense / Organ',
+                    subtitle: 'Classic Arena Chant & Organ',
+                    url: '',
+                    searchQuery: 'basketball defense chant organ sound',
+                    startTime: '',
+                    color: 'brown'
+                },
+                {
+                    id: 'cue-victory',
+                    title: 'Victory Song',
+                    subtitle: 'Falcons Win Celebration!',
+                    url: '',
+                    searchQuery: 'We Are The Champions Queen',
+                    startTime: '',
+                    color: 'emerald'
+                }
+            ];
+
+            // Application State
+            let tiles = [];
+            let isEditMode = false;
+            let lastPlayedTileId = null;
+
+            // DOM Elements
+            const tilesGrid = document.getElementById('tilesGrid');
+            const editModeBtn = document.getElementById('editModeBtn');
+            const editModeLabel = document.getElementById('editModeLabel');
+            const editBanner = document.getElementById('editBanner');
+            const doneEditBtn = document.getElementById('doneEditBtn');
+            const addTileBtn = document.getElementById('addTileBtn');
+            const lastPlayedText = document.getElementById('lastPlayedText');
+            const statusDot = document.getElementById('statusDot');
+            const statusPing = document.getElementById('statusPing');
+            const relaunchLastBtn = document.getElementById('relaunchLastBtn');
+
+            // Tip Banner
+            const tipBanner = document.getElementById('tipBanner');
+            const dismissTipBtn = document.getElementById('dismissTipBtn');
+
+            // Edit Modal Elements
+            const editModal = document.getElementById('editModal');
+            const editModalTitle = document.getElementById('editModalTitle');
+            const tileForm = document.getElementById('tileForm');
+            const tileIdInput = document.getElementById('tileIdInput');
+            const tileTitleInput = document.getElementById('tileTitleInput');
+            const tileSubtitleInput = document.getElementById('tileSubtitleInput');
+            const tileUrlInput = document.getElementById('tileUrlInput');
+            const tileStartInput = document.getElementById('tileStartInput');
+            const tileColorInput = document.getElementById('tileColorInput');
+            const colorPickerGroup = document.getElementById('colorPickerGroup');
+            const deleteTileBtn = document.getElementById('deleteTileBtn');
+            const testLinkBtn = document.getElementById('testLinkBtn');
+            const searchYtMusicHelperBtn = document.getElementById('searchYtMusicHelperBtn');
+            const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+            const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+            // Bluetooth Modal Elements
+            const btHelpBtn = document.getElementById('btHelpBtn');
+            const btModal = document.getElementById('btModal');
+            const closeBtModalBtn = document.getElementById('closeBtModalBtn');
+            const doneBtModalBtn = document.getElementById('doneBtModalBtn');
+
+            // Backup Modal Elements
+            const backupModalBtn = document.getElementById('backupModalBtn');
+            const backupModal = document.getElementById('backupModal');
+            const closeBackupModalBtn = document.getElementById('closeBackupModalBtn');
+            const configJsonBox = document.getElementById('configJsonBox');
+            const copyConfigBtn = document.getElementById('copyConfigBtn');
+            const importConfigBtn = document.getElementById('importConfigBtn');
+            const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
+            const resetConfirmBox = document.getElementById('resetConfirmBox');
+            const cancelResetBtn = document.getElementById('cancelResetBtn');
+            const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+            // Toast Notification
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            let toastTimer = null;
+
+            function showToast(msg) {
+                toastMessage.textContent = msg;
+                toast.classList.remove('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                }, 2600);
+            }
+
+            // Load / Save State
+            function loadTiles() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            tiles = parsed;
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error loading saved tiles:', e);
+                }
+                tiles = JSON.parse(JSON.stringify(DEFAULT_TILES));
+            }
+
+            function saveTiles() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(tiles));
+                } catch (e) {
+                    console.error('Error saving tiles:', e);
+                    showToast('Could not save to browser storage');
+                }
+            }
+
+            // Parse start time string like "1:30" or "45" into seconds
+            function parseStartTimeToSeconds(str) {
+                if (!str) return 0;
+                const clean = str.trim();
+                if (/^\d+$/.test(clean)) return parseInt(clean, 10);
+                const parts = clean.split(':').map(Number);
+                if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                    return (parts[0] * 60) + parts[1];
+                }
+                return 0;
+            }
+
+            // Build the final YouTube Music launch URL
+            function buildYouTubeMusicUrl(tile) {
+                const rawUrl = (tile.url || '').trim();
+                const startSec = parseStartTimeToSeconds(tile.startTime);
+
+                if (rawUrl) {
+                    try {
+                        const urlObj = new URL(rawUrl);
+                        // Convert standard youtube.com links to music.youtube.com if desired, or preserve valid link
+                        if (urlObj.hostname === 'www.youtube.com' || urlObj.hostname === 'youtube.com' || urlObj.hostname === 'm.youtube.com') {
+                            urlObj.hostname = 'music.youtube.com';
+                        }
+                        if (startSec > 0 && !urlObj.searchParams.has('t')) {
+                            urlObj.searchParams.set('t', String(startSec));
+                        }
+                        return urlObj.toString();
+                    } catch (e) {
+                        // Fallback if user pasted partial text
+                        return rawUrl;
+                    }
+                }
+
+                // Default: Open YouTube Music search ready to play
+                const query = tile.searchQuery || tile.subtitle || tile.title;
+                return `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
+            }
+
+            // Launch a tile in YouTube Music
+            function triggerTile(tile) {
+                lastPlayedTileId = tile.id;
+                renderTiles();
+
+                // Update Footer Status
+                statusDot.classList.remove('bg-stone-600');
+                statusDot.classList.add('bg-falcons-gold');
+                statusPing.classList.remove('hidden');
+                lastPlayedText.textContent = `${tile.title.toUpperCase()}${tile.subtitle ? ' — ' + tile.subtitle : ''}`;
+                relaunchLastBtn.classList.remove('hidden');
+                relaunchLastBtn.classList.add('inline-flex');
+
+                const targetUrl = buildYouTubeMusicUrl(tile);
+                showToast(`Launching "${tile.title}" in YouTube Music...`);
+
+                // Open in new tab / trigger iPadOS YouTube Music Universal Link
+                window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            }
+
+            // Render All Tiles in Responsive Single-Screen Grid
+            function renderTiles() {
+                tilesGrid.innerHTML = '';
+
+                // Dynamically adjust grid columns slightly if user adds many tiles
+                if (tiles.length <= 8) {
+                    tilesGrid.className = 'flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-fr';
+                } else if (tiles.length <= 12) {
+                    tilesGrid.className = 'flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5 auto-rows-fr';
+                } else {
+                    tilesGrid.className = 'flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3 auto-rows-fr';
+                }
+
+                tiles.forEach((tile, index) => {
+                    const theme = COLOR_THEMES[tile.color] || COLOR_THEMES.gold;
+                    const isLinked = Boolean((tile.url || '').trim());
+                    const isActive = tile.id === lastPlayedTileId;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = [
+                        'sound-tile relative rounded-2xl border-2 p-3 sm:p-4 flex flex-col justify-between text-left shadow-lg overflow-hidden focus:outline-none',
+                        theme.card,
+                        isActive ? 'tile-active-ring border-falcons-gold' : '',
+                        isEditMode ? 'edit-mode-tile ring-2 ring-falcons-gold/70' : ''
+                    ].join(' ');
+
+                    btn.innerHTML = `
+                        <!-- Top Row: Cue Number / Link Status & Time Badge -->
+                        <div class="w-full flex items-center justify-between gap-1.5">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${isLinked ? theme.badge : 'bg-black/40 text-stone-300 border border-white/10'}">
+                                ${isLinked ? '● YT Music' : '⌕ Search'}
+                            </span>
+
+                            <div class="flex items-center gap-1.5">
+                                ${tile.startTime ? `<span class="px-1.5 py-0.5 rounded bg-black/50 text-amber-300 font-mono text-[10px] sm:text-xs font-bold">@ ${escapeHtml(tile.startTime)}</span>` : ''}
+                                ${isEditMode ? `
+                                    <span class="p-1.5 rounded-lg bg-falcons-gold text-falcons-brown shadow">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                                    </span>
+                                ` : `
+                                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full ${theme.iconBg} flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4 sm:w-4 sm:h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                    </span>
+                                `}
+                            </div>
+                        </div>
+
+                        <!-- Center / Bottom: Big Bold Cue Title & Song Subtitle -->
+                        <div class="mt-2 w-full">
+                            <div class="font-display text-lg sm:text-xl md:text-2xl font-bold uppercase tracking-wide leading-tight ${theme.title} line-clamp-2">
+                                ${escapeHtml(tile.title)}
+                            </div>
+                            <div class="text-xs sm:text-sm text-stone-300/90 font-medium mt-1 line-clamp-1">
+                                ${escapeHtml(tile.subtitle || (isLinked ? 'Custom YouTube Music Link' : 'Tap Edit to paste song link'))}
+                            </div>
+                        </div>
+                    `;
+
+                    btn.addEventListener('click', () => {
+                        if (isEditMode) {
+                            openEditModal(tile);
+                        } else {
+                            triggerTile(tile);
+                        }
+                    });
+
+                    tilesGrid.appendChild(btn);
+                });
+            }
+
+            // Simple HTML escaper
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            // Toggle Edit Mode
+            function setEditMode(enabled) {
+                isEditMode = enabled;
+                if (isEditMode) {
+                    editModeBtn.classList.remove('bg-stone-800', 'text-white');
+                    editModeBtn.classList.add('bg-falcons-gold', 'text-falcons-brown');
+                    editModeLabel.textContent = 'Editing...';
+                    editBanner.classList.remove('hidden');
+                } else {
+                    editModeBtn.classList.add('bg-stone-800', 'text-white');
+                    editModeBtn.classList.remove('bg-falcons-gold', 'text-falcons-brown');
+                    editModeLabel.textContent = 'Edit Tiles';
+                    editBanner.classList.add('hidden');
+                }
+                renderTiles();
+            }
+
+            // Build Color Swatches in Edit Modal
+            function renderColorSwatches(selectedColor) {
+                colorPickerGroup.innerHTML = '';
+                Object.entries(COLOR_THEMES).forEach(([key, theme]) => {
+                    const swatchBtn = document.createElement('button');
+                    swatchBtn.type = 'button';
+                    swatchBtn.title = theme.name;
+                    swatchBtn.className = `w-8 h-8 rounded-full ${theme.swatch} transition transform ${selectedColor === key ? 'ring-2 ring-white scale-110' : 'opacity-70 hover:opacity-100'}`;
+                    swatchBtn.addEventListener('click', () => {
+                        tileColorInput.value = key;
+                        renderColorSwatches(key);
+                    });
+                    colorPickerGroup.appendChild(swatchBtn);
+                });
+            }
+
+            // Open Edit or Add Modal
+            function openEditModal(tile = null) {
+                if (tile) {
+                    editModalTitle.textContent = `Edit: ${tile.title}`;
+                    tileIdInput.value = tile.id;
+                    tileTitleInput.value = tile.title;
+                    tileSubtitleInput.value = tile.subtitle || '';
+                    tileUrlInput.value = tile.url || '';
+                    tileStartInput.value = tile.startTime || '';
+                    tileColorInput.value = tile.color || 'gold';
+                    deleteTileBtn.classList.remove('hidden');
+                } else {
+                    editModalTitle.textContent = 'Add New Sound Tile';
+                    tileIdInput.value = '';
+                    tileTitleInput.value = '';
+                    tileSubtitleInput.value = '';
+                    tileUrlInput.value = '';
+                    tileStartInput.value = '';
+                    tileColorInput.value = 'gold';
+                    deleteTileBtn.classList.add('hidden');
+                }
+                renderColorSwatches(tileColorInput.value);
+                editModal.classList.remove('hidden');
+                editModal.classList.add('flex');
+            }
+
+            function closeEditModal() {
+                editModal.classList.add('hidden');
+                editModal.classList.remove('flex');
+            }
+
+            // Event Listeners
+            editModeBtn.addEventListener('click', () => setEditMode(!isEditMode));
+            doneEditBtn.addEventListener('click', () => setEditMode(false));
+            addTileBtn.addEventListener('click', () => openEditModal(null));
+            closeEditModalBtn.addEventListener('click', closeEditModal);
+            cancelEditBtn.addEventListener('click', closeEditModal);
+
+            // Save Tile Form Submit
+            tileForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = tileIdInput.value;
+                const title = tileTitleInput.value.trim();
+                if (!title) return;
+
+                const updatedData = {
+                    title,
+                    subtitle: tileSubtitleInput.value.trim(),
+                    url: tileUrlInput.value.trim(),
+                    startTime: tileStartInput.value.trim(),
+                    color: tileColorInput.value || 'gold'
+                };
+
+                if (id) {
+                    const idx = tiles.findIndex(t => t.id === id);
+                    if (idx !== -1) {
+                        tiles[idx] = { ...tiles[idx], ...updatedData };
+                    }
+                    showToast(`Updated "${title}"`);
+                } else {
+                    tiles.push({
+                        id: 'cue-' + Date.now(),
+                        searchQuery: updatedData.subtitle || updatedData.title,
+                        ...updatedData
+                    });
+                    showToast(`Added "${title}"`);
+                }
+
+                saveTiles();
+                renderTiles();
+                closeEditModal();
+            });
+
+            // Delete Tile
+            deleteTileBtn.addEventListener('click', () => {
+                const id = tileIdInput.value;
+                if (!id) return;
+                const target = tiles.find(t => t.id === id);
+                tiles = tiles.filter(t => t.id !== id);
+                saveTiles();
+                renderTiles();
+                closeEditModal();
+                showToast(`Deleted "${target ? target.title : 'tile'}"`);
+            });
+
+            // Test Link inside Edit Modal
+            testLinkBtn.addEventListener('click', () => {
+                const tempTile = {
+                    title: tileTitleInput.value.trim() || 'Test Cue',
+                    subtitle: tileSubtitleInput.value.trim(),
+                    url: tileUrlInput.value.trim(),
+                    startTime: tileStartInput.value.trim()
+                };
+                window.open(buildYouTubeMusicUrl(tempTile), '_blank', 'noopener,noreferrer');
+            });
+
+            // Search YouTube Music Helper inside Edit Modal
+            searchYtMusicHelperBtn.addEventListener('click', () => {
+                const q = tileSubtitleInput.value.trim() || tileTitleInput.value.trim() || 'basketball hype music';
+                window.open(`https://music.youtube.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+            });
+
+            // Re-open Last Played Tile
+            relaunchLastBtn.addEventListener('click', () => {
+                if (!lastPlayedTileId) return;
+                const tile = tiles.find(t => t.id === lastPlayedTileId);
+                if (tile) triggerTile(tile);
+            });
+
+            // Dismissible Tip Banner
+            if (localStorage.getItem(TIP_DISMISSED_KEY) === '1') {
+                tipBanner.classList.add('hidden');
+            }
+            dismissTipBtn.addEventListener('click', () => {
+                tipBanner.classList.add('hidden');
+                try { localStorage.setItem(TIP_DISMISSED_KEY, '1'); } catch (e) {}
+            });
+
+            // Bluetooth / iPad Setup Modal
+            btHelpBtn.addEventListener('click', () => {
+                btModal.classList.remove('hidden');
+                btModal.classList.add('flex');
+            });
+            [closeBtModalBtn, doneBtModalBtn].forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btModal.classList.add('hidden');
+                    btModal.classList.remove('flex');
+                });
+            });
+
+            // Backup / Export / Import Modal
+            backupModalBtn.addEventListener('click', () => {
+                configJsonBox.value = JSON.stringify(tiles, null, 2);
+                resetConfirmBox.classList.add('hidden');
+                backupModal.classList.remove('hidden');
+                backupModal.classList.add('flex');
+            });
+
+            closeBackupModalBtn.addEventListener('click', () => {
+                backupModal.classList.add('hidden');
+                backupModal.classList.remove('flex');
+            });
+
+            // Copy Config using execCommand fallback for iPad/iFrame compatibility
+            copyConfigBtn.addEventListener('click', () => {
+                configJsonBox.select();
+                configJsonBox.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showToast('Setup code copied to clipboard!');
+                } catch (e) {
+                    showToast('Select and copy the text box manually');
+                }
+            });
+
+            // Import Pasted JSON Config
+            importConfigBtn.addEventListener('click', () => {
+                try {
+                    const parsed = JSON.parse(configJsonBox.value);
+                    if (!Array.isArray(parsed) || parsed.length === 0) {
+                        throw new Error('Invalid format');
+                    }
+                    tiles = parsed;
+                    saveTiles();
+                    renderTiles();
+                    backupModal.classList.add('hidden');
+                    backupModal.classList.remove('flex');
+                    showToast('Custom soundboard loaded!');
+                } catch (e) {
+                    showToast('Invalid setup code — check pasted text');
+                }
+            });
+
+            // Two-Step Reset Confirmation
+            resetDefaultsBtn.addEventListener('click', () => {
+                resetConfirmBox.classList.remove('hidden');
+            });
+            cancelResetBtn.addEventListener('click', () => {
+                resetConfirmBox.classList.add('hidden');
+            });
+            confirmResetBtn.addEventListener('click', () => {
+                tiles = JSON.parse(JSON.stringify(DEFAULT_TILES));
+                saveTiles();
+                renderTiles();
+                resetConfirmBox.classList.add('hidden');
+                backupModal.classList.add('hidden');
+                backupModal.classList.remove('flex');
+                showToast('Board reset to Ogemaw defaults');
+            });
+
+            // Close modals when tapping backdrop
+            [editModal, btModal, backupModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+
+            // Initialize App
+            loadTiles();
+            renderTiles();
+        })();
+    </script>
+</body>
+</html>
