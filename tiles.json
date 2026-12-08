@@ -1,0 +1,92 @@
+[
+  {
+    "id": "cue-anthem",
+    "title": "National Anthem",
+    "subtitle": "Star-Spangled Banner (Instrumental / Vocal)",
+    "url": "https://music.youtube.com/watch?v=w-9LEo25CJo&si=7ZXejwMSG0vFNAcb&drli=1",
+    "searchQuery": "Star Spangled Banner National Anthem stadium",
+    "startTime": "",
+    "color": "royal"
+  },
+  {
+    "id": "cue-runout",
+    "title": "Team Run Out",
+    "subtitle": "High-Energy Entrance Track",
+    "url": "https://music.youtube.com/watch?v=eg-AwKRUFec&si=HqGnTFUbT5SvC-xe&drli=1",
+    "searchQuery": "basketball team run out hype music instrumental",
+    "startTime": "",
+    "color": "gold"
+  },
+  {
+    "id": "cue-intros",
+    "title": "Player Intros",
+    "subtitle": "Starting Lineup Bed (Sirius / Bulls Theme)",
+    "url": "https://music.youtube.com/watch?v=MSx9fqlKjrM&si=qiD0OmhUVFdt4O8P&drli=1",
+    "searchQuery": "Sirius Alan Parsons Project Chicago Bulls intro",
+    "startTime": "0:18",
+    "color": "gold"
+  },
+  {
+    "id": "cue-warmup",
+    "title": "Warm-Up Mix",
+    "subtitle": "Pregame Shootaround Playlist",
+    "url": "https://music.youtube.com/playlist?list=PLRLwnpFGyH-I&si=t80G6uHlM_ox4GEM&drli=1",
+    "searchQuery": "clean basketball warm up hype playlist",
+    "startTime": "",
+    "color": "brown"
+  },
+  {
+    "id": "cue-timeout1",
+    "title": "Timeout Hype 1",
+    "subtitle": "Crowd Pump-Up Beat",
+    "url": "https://music.youtube.com/watch?v=wieyD_um51Q&si=j5xATrfDm3MI7DOB&drli=1",
+    "searchQuery": "stadium pump up hype song clean",
+    "startTime": "0:58",
+    "color": "orange"
+  },
+  {
+    "id": "cue-timeout2",
+    "title": "Hey Song",
+    "subtitle": "Defense / Fourth Quarter Energy",
+    "url": "https://music.youtube.com/watch?v=EBohdltpVUY&si=Hhj8fYA0hFqsfXKZ&drli=1",
+    "searchQuery": "Welcome to the Jungle instrumental stadium",
+    "startTime": "0:36",
+    "color": "crimson"
+  },
+  {
+    "id": "cue-halftime",
+    "title": "Halftime Show",
+    "subtitle": "10-Minute Halftime Mix",
+    "url": "https://music.youtube.com/playlist?list=PLKm4K0GJJjhk&si=sqjaPB9T3xsSDwVo&drli=1",
+    "searchQuery": "upbeat pop rock clean stadium playlist",
+    "startTime": "",
+    "color": "brown"
+  },
+  {
+    "id": "cue-bigplay",
+    "title": "3-Pointer / Big Play",
+    "subtitle": "Quick Arena Stinger / Horn",
+    "url": "",
+    "searchQuery": "basketball arena hype organ charge",
+    "startTime": "",
+    "color": "orange"
+  },
+  {
+    "id": "cue-victory",
+    "title": "Victory Song",
+    "subtitle": "Falcons Win Celebration!",
+    "url": "",
+    "searchQuery": "We Are The Champions Queen",
+    "startTime": "",
+    "color": "emerald"
+  },
+  {
+    "id": "cue-1796662014966",
+    "title": "Stanky Leg",
+    "subtitle": "Standy Leg",
+    "url": "https://music.youtube.com/watch?v=-TYJ2TU6Ug0&si=Sv-5Tpjo3cDOqMex&drli=1",
+    "searchQuery": "Standy Leg",
+    "startTime": "",
+    "color": "gold"
+  }
+]

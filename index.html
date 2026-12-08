@@ -150,9 +150,23 @@
                     <span class="hidden sm:inline">Gym Audio</span>
                 </button>
 
-                <!-- Edit Mode Toggle -->
+                <!-- DJ Lock / Unlock Toggle (Protects Edit/Publish on Game Day) -->
+                <button id="djLockBtn" type="button" title="Unlock DJ Edit Mode"
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs sm:text-sm font-bold transition">
+                    <svg id="djLockIcon" class="w-4 h-4 text-falcons-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <svg id="djUnlockIcon" class="w-4 h-4 text-emerald-400 shrink-0 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                    </svg>
+                    <span id="djLockLabel" class="hidden sm:inline">DJ Edit</span>
+                </button>
+
+                <!-- Edit Mode Toggle (Hidden until DJ unlocked) -->
                 <button id="editModeBtn" type="button"
-                    class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                    class="hidden items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white text-xs sm:text-sm font-bold transition shadow-sm">
                     <svg class="w-4 h-4 text-falcons-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 20h9"></path>
                         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -160,9 +174,9 @@
                     <span id="editModeLabel">Edit Tiles</span>
                 </button>
 
-                <!-- Add New Tile Button -->
+                <!-- Add New Tile Button (Hidden until DJ unlocked) -->
                 <button id="addTileBtn" type="button"
-                    class="flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-falcons-gold hover:bg-falcons-goldLight text-falcons-brown text-xs sm:text-sm font-extrabold transition shadow-sm">
+                    class="hidden items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-falcons-gold hover:bg-falcons-goldLight text-falcons-brown text-xs sm:text-sm font-extrabold transition shadow-sm">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -170,9 +184,9 @@
                     <span class="hidden md:inline">Add Tile</span>
                 </button>
 
-                <!-- Backup / Settings Menu Button -->
-                <button id="backupModalBtn" type="button" title="Save / Load Config"
-                    class="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
+                <!-- Backup / Publish Settings Menu Button (Hidden until DJ unlocked) -->
+                <button id="backupModalBtn" type="button" title="Publish / Save / Load Config"
+                    class="hidden p-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="3"></circle>
                         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -453,13 +467,13 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: BACKUP / IMPORT / RESET CONFIG MODAL                         -->
+    <!-- MODAL 3: PUBLISH / BACKUP / RESET CONFIG MODAL                        -->
     <!-- ===================================================================== -->
     <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="bg-stone-900 border-2 border-falcons-gold/60 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90dvh]">
             <div class="bg-falcons-brown px-5 py-4 border-b border-falcons-gold/40 flex items-center justify-between">
                 <h2 class="font-display text-xl font-bold uppercase tracking-wide text-falcons-gold">
-                    Save, Share &amp; Reset Board
+                    Publish Live &amp; Board Settings
                 </h2>
                 <button id="closeBackupModalBtn" type="button" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -467,20 +481,54 @@
             </div>
 
             <div class="p-5 space-y-4 overflow-y-auto text-sm">
-                <p class="text-stone-300">
-                    Your tiles are automatically saved on this iPad. Use the tools below to copy your setup to another device or reset back to default basketball cues.
-                </p>
+                <!-- Publish Live to GitHub Section -->
+                <div class="p-4 rounded-2xl bg-falcons-brown/40 border border-falcons-gold/50 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-display text-base font-bold uppercase tracking-wide text-falcons-gold">
+                            Publish to Live Website
+                        </h3>
+                        <span id="publishSyncBadge" class="px-2 py-0.5 rounded-md bg-stone-800 text-stone-300 text-[10px] font-bold uppercase tracking-wider">
+                            Synced
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-300 leading-relaxed">
+                        Push your tile edits to GitHub so <strong>every device</strong> opening the link gets your updates automatically (~60s to go live).
+                    </p>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="ghTokenInput" class="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                                GitHub Token (Saved only on this browser)
+                            </label>
+                            <button id="forgetTokenBtn" type="button" class="hidden text-[11px] font-bold text-rose-400 hover:text-rose-300">
+                                Forget Token
+                            </button>
+                        </div>
+                        <input id="ghTokenInput" type="password" placeholder="github_pat_..."
+                            class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 text-xs font-mono text-white placeholder-stone-500 focus:border-falcons-gold focus:outline-none">
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="publishLiveBtn" type="button"
+                            class="flex-1 py-2.5 rounded-xl bg-falcons-gold hover:bg-amber-400 text-falcons-brown font-extrabold text-xs uppercase tracking-wider transition shadow">
+                            Publish Live Now
+                        </button>
+                        <button id="syncLiveBtn" type="button" title="Discard local edits and reload live tiles.json"
+                            class="px-3 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 font-bold text-xs transition">
+                            Reload Live
+                        </button>
+                    </div>
+                    <p id="publishStatusMsg" class="hidden text-xs font-semibold"></p>
+                </div>
 
                 <!-- Copy / Paste JSON Config -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-bold uppercase tracking-wider text-stone-400">Board Backup Code (JSON)</label>
-                        <button id="copyConfigBtn" type="button" class="px-3 py-1 rounded-lg bg-falcons-gold text-falcons-brown font-extrabold text-xs">
+                        <button id="copyConfigBtn" type="button" class="px-3 py-1 rounded-lg bg-stone-700 hover:bg-stone-600 text-white font-bold text-xs">
                             Copy Setup Code
                         </button>
                     </div>
-                    <textarea id="configJsonBox" rows="4" class="w-full p-3 rounded-xl bg-stone-950 border border-stone-700 text-xs font-mono text-stone-300 focus:border-falcons-gold focus:outline-none"></textarea>
-                    <button id="importConfigBtn" type="button" class="mt-2 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white font-bold text-xs transition">
+                    <textarea id="configJsonBox" rows="3" class="w-full p-3 rounded-xl bg-stone-950 border border-stone-700 text-xs font-mono text-stone-300 focus:border-falcons-gold focus:outline-none"></textarea>
+                    <button id="importConfigBtn" type="button" class="mt-2 w-full py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white font-bold text-xs transition">
                         Load Pasted Setup Code
                     </button>
                 </div>
@@ -491,7 +539,7 @@
                         Reset Board to Default Ogemaw Cues
                     </button>
                     <div id="resetConfirmBox" class="hidden mt-2 p-3 rounded-xl bg-red-950 border border-red-600 text-center space-y-2">
-                        <p class="text-xs text-red-200 font-semibold">Are you sure? This will replace your custom links with the default basketball cues.</p>
+                        <p class="text-xs text-red-200 font-semibold">Are you sure? This will replace your local changes with the built-in default cues.</p>
                         <div class="flex gap-2 justify-center">
                             <button id="cancelResetBtn" type="button" class="px-4 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold">Cancel</button>
                             <button id="confirmResetBtn" type="button" class="px-4 py-1.5 rounded-lg bg-red-600 text-white text-xs font-extrabold">Yes, Reset Now</button>
@@ -499,6 +547,38 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: DJ PASSCODE UNLOCK MODAL                                     -->
+    <!-- ===================================================================== -->
+    <div id="djUnlockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-stone-900 border-2 border-falcons-gold/70 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="bg-falcons-brown px-5 py-4 border-b border-falcons-gold/40 flex items-center justify-between">
+                <h2 class="font-display text-xl font-bold uppercase tracking-wide text-falcons-gold">
+                    Unlock DJ Controls
+                </h2>
+                <button id="closeDjUnlockBtn" type="button" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="djUnlockForm" class="p-5 space-y-4">
+                <p class="text-xs text-stone-300">
+                    Enter the DJ passcode to edit tiles, add cues, or publish updates to the live site.
+                </p>
+                <input id="djPasscodeInput" type="password" placeholder="Enter DJ passcode..." required
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-700 text-white placeholder-stone-500 focus:border-falcons-gold focus:outline-none">
+                <p id="djUnlockError" class="hidden text-xs font-semibold text-rose-400">Incorrect passcode. Try again.</p>
+                <div class="flex gap-2">
+                    <button id="cancelDjUnlockBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-sm">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-falcons-gold hover:bg-amber-400 text-falcons-brown font-extrabold text-sm">
+                        Unlock
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -662,8 +742,16 @@
             // Application State
             let tiles = [];
             let isEditMode = false;
+            let isDjUnlocked = false;
             let lastPlayedTileId = null;
             const VOLUME_KEY = 'ogemaw_gbb_volume_v1';
+            const UNPUBLISHED_KEY = 'ogemaw_gbb_unpublished_v2';
+            const GH_TOKEN_KEY = 'ogemaw_gbb_gh_token_v1';
+            const DJ_UNLOCKED_SESSION_KEY = 'ogemaw_gbb_dj_unlocked';
+            const DJ_PASSCODE = 'falcons';
+            const GITHUB_OWNER = 'joshlucas7';
+            const GITHUB_REPO = 'ogemaw-bball-soundboard';
+            const GITHUB_PATH = 'tiles.json';
             let ytPlayer = null;
             let ytApiReady = false;
             let pendingPlayRequest = null;
@@ -671,11 +759,27 @@
 
             // DOM Elements
             const tilesGrid = document.getElementById('tilesGrid');
+            const djLockBtn = document.getElementById('djLockBtn');
+            const djLockIcon = document.getElementById('djLockIcon');
+            const djUnlockIcon = document.getElementById('djUnlockIcon');
+            const djLockLabel = document.getElementById('djLockLabel');
             const editModeBtn = document.getElementById('editModeBtn');
             const editModeLabel = document.getElementById('editModeLabel');
             const editBanner = document.getElementById('editBanner');
             const doneEditBtn = document.getElementById('doneEditBtn');
             const addTileBtn = document.getElementById('addTileBtn');
+            const djUnlockModal = document.getElementById('djUnlockModal');
+            const closeDjUnlockBtn = document.getElementById('closeDjUnlockBtn');
+            const cancelDjUnlockBtn = document.getElementById('cancelDjUnlockBtn');
+            const djUnlockForm = document.getElementById('djUnlockForm');
+            const djPasscodeInput = document.getElementById('djPasscodeInput');
+            const djUnlockError = document.getElementById('djUnlockError');
+            const publishSyncBadge = document.getElementById('publishSyncBadge');
+            const ghTokenInput = document.getElementById('ghTokenInput');
+            const forgetTokenBtn = document.getElementById('forgetTokenBtn');
+            const publishLiveBtn = document.getElementById('publishLiveBtn');
+            const syncLiveBtn = document.getElementById('syncLiveBtn');
+            const publishStatusMsg = document.getElementById('publishStatusMsg');
             const lastPlayedText = document.getElementById('lastPlayedText');
             const nowPlayingSubtext = document.getElementById('nowPlayingSubtext');
             const playerStateBadge = document.getElementById('playerStateBadge');
@@ -748,26 +852,87 @@
                 }, 2600);
             }
 
-            // Load / Save State
-            function loadTiles() {
+            // Update Publish Sync Badge
+            function updatePublishBadge() {
+                const hasUnpublished = localStorage.getItem(UNPUBLISHED_KEY) === '1';
+                if (hasUnpublished) {
+                    publishSyncBadge.textContent = 'Unpublished Edits';
+                    publishSyncBadge.className = 'px-2 py-0.5 rounded-md bg-amber-500 text-stone-950 text-[10px] font-extrabold uppercase tracking-wider';
+                } else {
+                    publishSyncBadge.textContent = 'Synced Live';
+                    publishSyncBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold uppercase tracking-wider';
+                }
+            }
+
+            // Load / Save State (Loads live tiles.json for all devices unless admin has unpublished local edits)
+            async function loadTiles() {
+                const hasUnpublished = localStorage.getItem(UNPUBLISHED_KEY) === '1';
+
+                if (hasUnpublished) {
+                    try {
+                        const saved = localStorage.getItem(STORAGE_KEY);
+                        if (saved) {
+                            const parsed = JSON.parse(saved);
+                            if (Array.isArray(parsed) && parsed.length > 0) {
+                                tiles = parsed;
+                                renderTiles();
+                                updatePublishBadge();
+                                return;
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error loading unpublished local tiles:', e);
+                    }
+                }
+
+                // Try fetching live tiles.json so every device stays in sync
+                try {
+                    const resp = await fetch(`./tiles.json?v=${Date.now()}`, { cache: 'no-store' });
+                    if (resp.ok) {
+                        const liveTiles = await resp.json();
+                        if (Array.isArray(liveTiles) && liveTiles.length > 0) {
+                            tiles = liveTiles;
+                            try {
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(tiles));
+                                localStorage.removeItem(UNPUBLISHED_KEY);
+                            } catch (e) {}
+                            renderTiles();
+                            updatePublishBadge();
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Could not fetch live tiles.json, using local/default fallback:', e);
+                }
+
+                // Fallback: localStorage or built-in DEFAULT_TILES
                 try {
                     const saved = localStorage.getItem(STORAGE_KEY);
                     if (saved) {
                         const parsed = JSON.parse(saved);
                         if (Array.isArray(parsed) && parsed.length > 0) {
                             tiles = parsed;
+                            renderTiles();
+                            updatePublishBadge();
                             return;
                         }
                     }
-                } catch (e) {
-                    console.error('Error loading saved tiles:', e);
-                }
+                } catch (e) {}
+
                 tiles = JSON.parse(JSON.stringify(DEFAULT_TILES));
+                renderTiles();
+                updatePublishBadge();
             }
 
-            function saveTiles() {
+            function saveTiles(markUnpublished = true) {
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(tiles));
+                    if (markUnpublished) {
+                        localStorage.setItem(UNPUBLISHED_KEY, '1');
+                    } else {
+                        localStorage.removeItem(UNPUBLISHED_KEY);
+                    }
+                    updatePublishBadge();
                 } catch (e) {
                     console.error('Error saving tiles:', e);
                     showToast('Could not save to browser storage');
@@ -1320,10 +1485,98 @@
                 });
             });
 
-            // Backup / Export / Import Modal
+            // DJ Lock / Unlock Controls
+            function setDjUnlocked(unlocked) {
+                isDjUnlocked = unlocked;
+                try {
+                    if (unlocked) {
+                        sessionStorage.setItem(DJ_UNLOCKED_SESSION_KEY, '1');
+                    } else {
+                        sessionStorage.removeItem(DJ_UNLOCKED_SESSION_KEY);
+                    }
+                } catch (e) {}
+
+                if (unlocked) {
+                    djLockIcon.classList.add('hidden');
+                    djUnlockIcon.classList.remove('hidden');
+                    djLockLabel.textContent = 'Lock DJ';
+                    djLockBtn.title = 'Lock DJ Edit Mode';
+                    editModeBtn.classList.remove('hidden');
+                    editModeBtn.classList.add('flex');
+                    addTileBtn.classList.remove('hidden');
+                    addTileBtn.classList.add('flex');
+                    backupModalBtn.classList.remove('hidden');
+                    backupModalBtn.classList.add('block');
+                } else {
+                    if (isEditMode) setEditMode(false);
+                    djLockIcon.classList.remove('hidden');
+                    djUnlockIcon.classList.add('hidden');
+                    djLockLabel.textContent = 'DJ Edit';
+                    djLockBtn.title = 'Unlock DJ Edit Mode';
+                    editModeBtn.classList.add('hidden');
+                    editModeBtn.classList.remove('flex');
+                    addTileBtn.classList.add('hidden');
+                    addTileBtn.classList.remove('flex');
+                    backupModalBtn.classList.add('hidden');
+                    backupModalBtn.classList.remove('block');
+                }
+            }
+
+            function closeDjUnlockModal() {
+                djUnlockModal.classList.add('hidden');
+                djUnlockModal.classList.remove('flex');
+                djPasscodeInput.value = '';
+                djUnlockError.classList.add('hidden');
+            }
+
+            djLockBtn.addEventListener('click', () => {
+                if (isDjUnlocked) {
+                    setDjUnlocked(false);
+                    showToast('DJ controls locked');
+                } else {
+                    djUnlockError.classList.add('hidden');
+                    djPasscodeInput.value = '';
+                    djUnlockModal.classList.remove('hidden');
+                    djUnlockModal.classList.add('flex');
+                    setTimeout(() => djPasscodeInput.focus(), 50);
+                }
+            });
+
+            [closeDjUnlockBtn, cancelDjUnlockBtn].forEach(btn => {
+                btn.addEventListener('click', closeDjUnlockModal);
+            });
+
+            djUnlockForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (djPasscodeInput.value.trim().toLowerCase() === DJ_PASSCODE) {
+                    closeDjUnlockModal();
+                    setDjUnlocked(true);
+                    showToast('DJ controls unlocked');
+                } else {
+                    djUnlockError.classList.remove('hidden');
+                    djPasscodeInput.select();
+                }
+            });
+
+            // Backup / Publish Live Modal
+            function showPublishStatus(msg, isError = false) {
+                publishStatusMsg.textContent = msg;
+                publishStatusMsg.className = 'text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-400');
+                publishStatusMsg.classList.remove('hidden');
+            }
+
             backupModalBtn.addEventListener('click', () => {
                 configJsonBox.value = JSON.stringify(tiles, null, 2);
                 resetConfirmBox.classList.add('hidden');
+                publishStatusMsg.classList.add('hidden');
+                updatePublishBadge();
+                const savedToken = localStorage.getItem(GH_TOKEN_KEY) || '';
+                ghTokenInput.value = savedToken;
+                if (savedToken) {
+                    forgetTokenBtn.classList.remove('hidden');
+                } else {
+                    forgetTokenBtn.classList.add('hidden');
+                }
                 backupModal.classList.remove('hidden');
                 backupModal.classList.add('flex');
             });
@@ -1331,6 +1584,91 @@
             closeBackupModalBtn.addEventListener('click', () => {
                 backupModal.classList.add('hidden');
                 backupModal.classList.remove('flex');
+            });
+
+            forgetTokenBtn.addEventListener('click', () => {
+                try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+                ghTokenInput.value = '';
+                forgetTokenBtn.classList.add('hidden');
+                showToast('GitHub token removed from this browser');
+            });
+
+            // Publish tiles.json directly to GitHub Pages repo
+            publishLiveBtn.addEventListener('click', async () => {
+                const token = ghTokenInput.value.trim();
+                if (!token) {
+                    showPublishStatus('Paste your GitHub Token first.', true);
+                    ghTokenInput.focus();
+                    return;
+                }
+
+                try {
+                    localStorage.setItem(GH_TOKEN_KEY, token);
+                    forgetTokenBtn.classList.remove('hidden');
+                } catch (e) {}
+
+                publishLiveBtn.disabled = true;
+                publishLiveBtn.textContent = 'Publishing...';
+                publishStatusMsg.classList.add('hidden');
+
+                const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_PATH}`;
+                const headers = {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                };
+
+                try {
+                    // 1. Get current file SHA
+                    let sha = null;
+                    const getResp = await fetch(apiUrl, { headers });
+                    if (getResp.ok) {
+                        const meta = await getResp.json();
+                        sha = meta.sha;
+                    } else if (getResp.status === 401 || getResp.status === 403) {
+                        throw new Error('GitHub rejected the token (check permissions: Contents Read & Write).');
+                    }
+
+                    // 2. Encode UTF-8 JSON to Base64
+                    const jsonContent = JSON.stringify(tiles, null, 2) + '\n';
+                    const base64Content = btoa(unescape(encodeURIComponent(jsonContent)));
+
+                    const body = {
+                        message: 'Update soundboard tiles from DJ app',
+                        content: base64Content,
+                        branch: 'main'
+                    };
+                    if (sha) body.sha = sha;
+
+                    const putResp = await fetch(apiUrl, {
+                        method: 'PUT',
+                        headers,
+                        body: JSON.stringify(body)
+                    });
+
+                    if (!putResp.ok) {
+                        const errData = await putResp.json().catch(() => ({}));
+                        throw new Error(errData.message || `GitHub API error (${putResp.status})`);
+                    }
+
+                    saveTiles(false);
+                    showPublishStatus('Published! All devices will get this update in ~60 seconds.');
+                    showToast('Published live to GitHub!');
+                } catch (err) {
+                    showPublishStatus(err.message || 'Failed to publish to GitHub.', true);
+                } finally {
+                    publishLiveBtn.disabled = false;
+                    publishLiveBtn.textContent = 'Publish Live Now';
+                }
+            });
+
+            // Discard local edits & reload live tiles.json
+            syncLiveBtn.addEventListener('click', async () => {
+                try { localStorage.removeItem(UNPUBLISHED_KEY); } catch (e) {}
+                await loadTiles();
+                configJsonBox.value = JSON.stringify(tiles, null, 2);
+                showPublishStatus('Reloaded latest tiles from live website.');
+                showToast('Synced with live website!');
             });
 
             // Copy Config using execCommand fallback for iPad/iFrame compatibility
@@ -1381,7 +1719,7 @@
             });
 
             // Close modals when tapping backdrop
-            [editModal, btModal, backupModal].forEach(modal => {
+            [editModal, btModal, backupModal, djUnlockModal].forEach(modal => {
                 modal.addEventListener('click', (e) => {
                     if (e.target === modal) {
                         modal.classList.add('hidden');
@@ -1391,8 +1729,12 @@
             });
 
             // Initialize App
+            try {
+                if (sessionStorage.getItem(DJ_UNLOCKED_SESSION_KEY) === '1') {
+                    setDjUnlocked(true);
+                }
+            } catch (e) {}
             loadTiles();
-            renderTiles();
             initYouTubeIframeAPI();
         })();
     </script>
