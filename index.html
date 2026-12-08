@@ -929,6 +929,10 @@
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(tiles));
                     if (markUnpublished) {
                         localStorage.setItem(UNPUBLISHED_KEY, '1');
+                        const savedToken = (localStorage.getItem(GH_TOKEN_KEY) || '').trim();
+                        if (savedToken && typeof publishTilesToGitHub === 'function') {
+                            publishTilesToGitHub(savedToken, { silent: true });
+                        }
                     } else {
                         localStorage.removeItem(UNPUBLISHED_KEY);
                     }
@@ -1593,23 +1597,21 @@
                 showToast('GitHub token removed from this browser');
             });
 
-            // Publish tiles.json directly to GitHub Pages repo
-            publishLiveBtn.addEventListener('click', async () => {
-                const token = ghTokenInput.value.trim();
-                if (!token) {
-                    showPublishStatus('Paste your GitHub Token first.', true);
-                    ghTokenInput.focus();
-                    return;
+            // Publish tiles.json directly to GitHub Pages repo (with queue so rapid edits don't collide on SHA)
+            let isPublishing = false;
+            let queuedPublish = false;
+
+            async function publishTilesToGitHub(token, { silent = false } = {}) {
+                if (!token) return false;
+                if (isPublishing) {
+                    queuedPublish = true;
+                    return false;
                 }
 
-                try {
-                    localStorage.setItem(GH_TOKEN_KEY, token);
-                    forgetTokenBtn.classList.remove('hidden');
-                } catch (e) {}
-
+                isPublishing = true;
                 publishLiveBtn.disabled = true;
                 publishLiveBtn.textContent = 'Publishing...';
-                publishStatusMsg.classList.add('hidden');
+                if (!silent) publishStatusMsg.classList.add('hidden');
 
                 const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_PATH}`;
                 const headers = {
@@ -1619,9 +1621,9 @@
                 };
 
                 try {
-                    // 1. Get current file SHA
+                    // 1. Get current file SHA (no-store so we never get a stale SHA)
                     let sha = null;
-                    const getResp = await fetch(apiUrl, { headers });
+                    const getResp = await fetch(`${apiUrl}?ref=main`, { headers, cache: 'no-store' });
                     if (getResp.ok) {
                         const meta = await getResp.json();
                         sha = meta.sha;
@@ -1653,13 +1655,43 @@
 
                     saveTiles(false);
                     showPublishStatus('Published! All devices will get this update in ~60 seconds.');
-                    showToast('Published live to GitHub!');
+                    showToast('Published live! (~60s on other devices)');
+                    return true;
                 } catch (err) {
-                    showPublishStatus(err.message || 'Failed to publish to GitHub.', true);
+                    const errMsg = err.message || 'Failed to publish to GitHub.';
+                    showPublishStatus(errMsg, true);
+                    if (silent) {
+                        showToast(`Saved locally — auto-publish failed: ${errMsg}`);
+                    }
+                    return false;
                 } finally {
+                    isPublishing = false;
                     publishLiveBtn.disabled = false;
                     publishLiveBtn.textContent = 'Publish Live Now';
+                    if (queuedPublish) {
+                        queuedPublish = false;
+                        const latestToken = (localStorage.getItem(GH_TOKEN_KEY) || token).trim();
+                        if (latestToken) {
+                            publishTilesToGitHub(latestToken, { silent: true });
+                        }
+                    }
                 }
+            }
+
+            publishLiveBtn.addEventListener('click', async () => {
+                const token = ghTokenInput.value.trim();
+                if (!token) {
+                    showPublishStatus('Paste your GitHub Token first.', true);
+                    ghTokenInput.focus();
+                    return;
+                }
+
+                try {
+                    localStorage.setItem(GH_TOKEN_KEY, token);
+                    forgetTokenBtn.classList.remove('hidden');
+                } catch (e) {}
+
+                await publishTilesToGitHub(token, { silent: false });
             });
 
             // Discard local edits & reload live tiles.json
